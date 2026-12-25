@@ -75,101 +75,217 @@ local function iniciar()
         return b
     end
 
-    local painel = quadro(gui, UDim2.fromOffset(340, 336),
-        UDim2.fromScale(0.5, 0.5), Color3.fromRGB(20, 20, 24))
+    local C = {
+        fundo = Color3.fromRGB(12, 12, 13), painel = Color3.fromRGB(19, 19, 20),
+        superficie = Color3.fromRGB(27, 27, 29), borda = Color3.fromRGB(62, 62, 65),
+        texto = Color3.fromRGB(240, 240, 242), suave = Color3.fromRGB(155, 155, 160),
+    }
+    local function borda(obj, cor)
+        return criar("UIStroke", obj, {
+            Color = cor or C.borda, Thickness = 1, ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+        })
+    end
+    local function botaoPreto(pai, nome, tamanho, posicao)
+        local b = botao(pai, nome, tamanho, posicao)
+        b.BackgroundColor3 = C.superficie
+        b.TextColor3 = C.texto
+        borda(b)
+        return b
+    end
+    local painel = quadro(gui, UDim2.fromOffset(492, 220),
+        UDim2.fromScale(0.5, 0.5), C.fundo)
     painel.AnchorPoint = Vector2.new(0.5, 0.5)
-    arredondar(painel, 10)
+    painel.ClipsDescendants = true
+    arredondar(painel, 14)
+    borda(painel)
     criar("UIGradient", painel, {
-        Color = ColorSequence.new({
-            ColorSequenceKeypoint.new(0, Color3.fromRGB(18, 18, 22)),
-            ColorSequenceKeypoint.new(0.5, Color3.fromRGB(75, 15, 15)),
-            ColorSequenceKeypoint.new(1, Color3.fromRGB(18, 18, 22)),
-        }), Rotation = 90,
+        Color = ColorSequence.new(C.painel, C.fundo), Rotation = 90,
     })
-    local cab = quadro(painel, UDim2.new(1, 0, 0, 42),
-        UDim2.fromOffset(0, 0), Color3.fromRGB(20, 20, 24))
+    local cab = quadro(painel, UDim2.new(1, 0, 0, 54),
+        UDim2.fromOffset(0, 0), C.fundo)
     cab.BackgroundTransparency = 1
     cab.Active = true
-    local titulo = texto("TextLabel", cab, "BRAINROT AUTO-CODER",
-        UDim2.new(1, -75, 1, 0), UDim2.fromOffset(12, 0))
-    titulo.Size = UDim2.new(1, -125, 1, 0)
-    titulo.Font = Enum.Font.GothamBold
-    titulo.TextXAlignment = Enum.TextXAlignment.Left
-    local badge = texto("TextLabel", cab, "LIVE", UDim2.fromOffset(44, 20),
-        UDim2.new(1, -56, 0, 11))
-    badge.BackgroundTransparency = 0
-    badge.BackgroundColor3 = Color3.fromRGB(170, 25, 25)
-    badge.TextSize = 10
-    arredondar(badge, 8)
-    local minimizar = botao(cab, "—", UDim2.fromOffset(36, 22),
-        UDim2.new(1, -100, 0, 10))
-    minimizar.Activated:Connect(function()
-        painel.Visible = false
+    local avatarCab = criar("ImageLabel", cab, {
+        Size = UDim2.fromOffset(38, 38), Position = UDim2.fromOffset(12, 8),
+        BackgroundColor3 = C.superficie, BorderSizePixel = 0, Image = "",
+    })
+    arredondar(avatarCab, 19)
+    borda(avatarCab)
+    local inicialAvatar = texto("TextLabel", avatarCab, "BT",
+        UDim2.fromScale(1, 1), UDim2.fromOffset(0, 0))
+    inicialAvatar.TextColor3 = C.suave
+    task.spawn(function()
+        local ok, id = pcall(function() return Players:GetUserIdFromNameAsync("bezk_tkk") end)
+        if not ok then return end
+        local sucesso, imagem, pronta = pcall(function()
+            return Players:GetUserThumbnailAsync(id, Enum.ThumbnailType.AvatarThumbnail,
+                Enum.ThumbnailSize.Size100x100)
+        end)
+        if sucesso and imagem and imagem ~= "" and avatarCab.Parent then
+            avatarCab.Image = imagem
+            inicialAvatar.Visible = false
+        end
     end)
-
-    local function linha(y, nome)
-        local f = quadro(painel, UDim2.new(1, -24, 0, 34),
-            UDim2.fromOffset(12, y), Color3.fromRGB(30, 30, 35))
-        arredondar(f, 8)
-        local l = texto("TextLabel", f, nome, UDim2.fromOffset(90, 34),
-            UDim2.fromOffset(10, 0))
-        l.TextXAlignment = Enum.TextXAlignment.Left
-        return f
-    end
-    local linha1 = linha(48, "Auto-Redeem")
-    local linha2 = linha(92, "Input")
-    local linha3 = linha(136, "Codes")
-    local switch = botao(linha1, "", UDim2.fromOffset(44, 22),
-        UDim2.new(1, -54, 0.5, -11))
-    switch.BackgroundColor3 = Color3.fromRGB(70, 70, 75)
-    switch.AutoButtonColor = false
-    local knob = quadro(switch, UDim2.fromOffset(18, 18),
-        UDim2.fromOffset(2, 2), Color3.new(1, 1, 1))
-    arredondar(knob, 9)
-    local entrada = texto("TextBox", linha2, "", UDim2.new(1, -110, 1, 0),
-        UDim2.fromOffset(100, 0))
-    entrada.PlaceholderText = "Dynamic Input"
+    local titulo = texto("TextLabel", cab, "AUTO CODE", UDim2.fromOffset(155, 22),
+        UDim2.fromOffset(58, 8))
+    titulo.Font = Enum.Font.GothamBold
+    titulo.TextSize = 15
+    titulo.TextXAlignment = Enum.TextXAlignment.Left
+    local usuarioCab = texto("TextLabel", cab, "@bezk_tkk", UDim2.fromOffset(155, 16),
+        UDim2.fromOffset(58, 29))
+    usuarioCab.TextSize = 11
+    usuarioCab.TextColor3 = C.suave
+    usuarioCab.TextXAlignment = Enum.TextXAlignment.Left
+    local badge = texto("TextLabel", cab, "LIVE", UDim2.fromOffset(80, 30),
+        UDim2.new(1, -222, 0, 12))
+    badge.BackgroundTransparency = 0
+    badge.BackgroundColor3 = C.superficie
+    badge.TextSize = 11
+    arredondar(badge, 8)
+    borda(badge)
+    local expandirBtn = botaoPreto(cab, "▴", UDim2.fromOffset(32, 30),
+        UDim2.new(1, -134, 0, 12))
+    local mainToggle = botaoPreto(cab, "ON", UDim2.fromOffset(74, 36),
+        UDim2.new(1, -86, 0, 9))
+    local linhaCab = quadro(painel, UDim2.new(1, -24, 0, 1),
+        UDim2.fromOffset(12, 55), C.borda)
+    local campo = quadro(painel, UDim2.new(1, -24, 0, 56),
+        UDim2.fromOffset(12, 66), C.painel)
+    arredondar(campo, 10)
+    borda(campo)
+    local ponto = quadro(campo, UDim2.fromOffset(8, 8), UDim2.fromOffset(13, 24), C.suave)
+    arredondar(ponto, 4)
+    local entrada = texto("TextBox", campo, "", UDim2.new(1, -104, 1, 0),
+        UDim2.fromOffset(30, 0))
+    entrada.PlaceholderText = "_"
+    entrada.PlaceholderColor3 = C.suave
     entrada.ClearTextOnFocus = false
     entrada.TextXAlignment = Enum.TextXAlignment.Left
-    local escolher = botao(linha3, "▼ " .. CODIGOS[1], UDim2.fromOffset(150, 26),
-        UDim2.new(1, -160, 0.5, -13))
-    local enviar = botao(painel, "tap to interact", UDim2.new(1, -24, 0, 36),
-        UDim2.fromOffset(12, 180))
-    enviar.BackgroundColor3 = Color3.fromRGB(160, 25, 25)
-    local status = texto("TextLabel", painel, "Monitorando chat e avisos visuais acessíveis.",
-        UDim2.new(1, -24, 0, 34), UDim2.fromOffset(12, 222))
+    entrada.TextSize = 15
+    local contadorPartes = texto("TextLabel", campo, "0/0", UDim2.fromOffset(52, 30),
+        UDim2.new(1, -62, 0.5, -15))
+    contadorPartes.TextColor3 = C.suave
+    contadorPartes.Font = Enum.Font.GothamBold
+    local linhaBaixo = quadro(painel, UDim2.new(1, -24, 0, 1),
+        UDim2.fromOffset(12, 132), C.borda)
+    local grupoAuto = quadro(painel, UDim2.fromOffset(122, 42),
+        UDim2.fromOffset(12, 142), C.painel)
+    arredondar(grupoAuto, 9)
+    borda(grupoAuto)
+    local rotAuto = texto("TextLabel", grupoAuto, "Auto", UDim2.fromOffset(42, 42),
+        UDim2.fromOffset(8, 0))
+    local switch = botaoPreto(grupoAuto, "ON", UDim2.fromOffset(48, 28),
+        UDim2.fromOffset(65, 7))
+    local grupoTempo = quadro(painel, UDim2.fromOffset(151, 42),
+        UDim2.fromOffset(142, 142), C.painel)
+    arredondar(grupoTempo, 9)
+    borda(grupoTempo)
+    local rotTempo = texto("TextLabel", grupoTempo, "Aviso", UDim2.fromOffset(44, 42),
+        UDim2.fromOffset(5, 0))
+    rotTempo.TextColor3 = C.suave
+    local menos = botaoPreto(grupoTempo, "−", UDim2.fromOffset(25, 26),
+        UDim2.fromOffset(50, 8))
+    local tempoAviso = 3
+    local valorTempo = texto("TextLabel", grupoTempo, "3", UDim2.fromOffset(22, 28),
+        UDim2.fromOffset(78, 7))
+    local mais = botaoPreto(grupoTempo, "+", UDim2.fromOffset(25, 26),
+        UDim2.fromOffset(116, 8))
+    menos.Activated:Connect(function()
+        tempoAviso = math.max(1, tempoAviso - 1)
+        valorTempo.Text = tostring(tempoAviso)
+    end)
+    mais.Activated:Connect(function()
+        tempoAviso = math.min(15, tempoAviso + 1)
+        valorTempo.Text = tostring(tempoAviso)
+    end)
+    local delBtn = botaoPreto(painel, "DEL", UDim2.fromOffset(72, 42),
+        UDim2.fromOffset(301, 142))
+    delBtn.TextColor3 = Color3.fromRGB(235, 110, 110)
+    local testeBtn = botaoPreto(painel, "TEST", UDim2.fromOffset(95, 42),
+        UDim2.fromOffset(385, 142))
+    local status = texto("TextLabel", painel, "Aguardando AUTO CODE.",
+        UDim2.new(1, -24, 0, 24), UDim2.fromOffset(12, 190))
     status.TextSize = 11
-    status.TextWrapped = true
+    status.TextColor3 = C.suave
+    status.TextTruncate = Enum.TextTruncate.AtEnd
     status.TextXAlignment = Enum.TextXAlignment.Left
-
     local function informar(msg)
         status.Text = msg
         print("[Auto-Coder] " .. msg)
     end
-    local movimentoBtn
-    local eventoBtn
-    local testeBtn = botao(painel, "Teste", UDim2.fromOffset(150, 28),
-        UDim2.fromOffset(12, 262))
-    local menu = criar("ScrollingFrame", painel, {
+    delBtn.Activated:Connect(function()
+        entrada.Text = ""
+        contadorPartes.Text = "0/0"
+        informar("Campo do painel limpo.")
+    end)
+    local testeAberto = false
+    local detalhes = quadro(painel, UDim2.fromOffset(340, 336),
+        UDim2.new(0.5, 0, 0, 224), C.painel)
+    detalhes.AnchorPoint = Vector2.new(0.5, 0)
+    detalhes.Visible = false
+    arredondar(detalhes, 10)
+    borda(detalhes)
+    local tituloDetalhes = texto("TextLabel", detalhes, "Ferramentas",
+        UDim2.new(1, -24, 0, 32), UDim2.fromOffset(12, 5))
+    tituloDetalhes.Font = Enum.Font.GothamBold
+    tituloDetalhes.TextXAlignment = Enum.TextXAlignment.Left
+    local movimentoBtn, eventoBtn
+    local linha3 = quadro(detalhes, UDim2.new(1, -24, 0, 34),
+        UDim2.fromOffset(12, 136), C.superficie)
+    arredondar(linha3, 8)
+    local rotCodes = texto("TextLabel", linha3, "Codes", UDim2.fromOffset(72, 34),
+        UDim2.fromOffset(10, 0))
+    local escolher = botaoPreto(linha3, "▼ " .. CODIGOS[1], UDim2.fromOffset(150, 26),
+        UDim2.new(1, -160, 0.5, -13))
+    local enviar = botaoPreto(detalhes, "Preencher código no jogo",
+        UDim2.new(1, -24, 0, 36), UDim2.fromOffset(12, 180))
+    local fecharDetalhes = botaoPreto(detalhes, "Fechar detalhes",
+        UDim2.fromOffset(150, 28), UDim2.fromOffset(12, 262))
+    local menu = criar("ScrollingFrame", detalhes, {
         Size = UDim2.fromOffset(150, math.min(#CODIGOS * 26, 208)),
-        Position = UDim2.new(1, -172, 0, 170),
-        BackgroundColor3 = Color3.fromRGB(24, 24, 29),
+        Position = UDim2.new(1, -172, 0, 170), BackgroundColor3 = C.painel,
         BorderSizePixel = 0, ScrollBarThickness = 4,
-        CanvasSize = UDim2.fromOffset(0, #CODIGOS * 26),
-        Visible = false, ZIndex = 5,
+        CanvasSize = UDim2.fromOffset(0, #CODIGOS * 26), Visible = false, ZIndex = 5,
     })
     arredondar(menu, 6)
+    local expandido = false
+    local function ajustarPainel()
+        detalhes.Size = UDim2.fromOffset(340, menu.Visible and 390 or 336)
+        painel.Size = UDim2.fromOffset(492, expandido and (232 + detalhes.Size.Y.Offset) or 220)
+    end
     local function abrirMenu(aberto)
         menu.Visible = aberto
-        testeBtn.Visible = not aberto
+        enviar.Visible = not aberto
         if eventoBtn then eventoBtn.Visible = not aberto end
         if movimentoBtn then movimentoBtn.Visible = not aberto end
-        enviar.Visible = not aberto
-        status.Visible = not aberto
-        painel.Size = UDim2.fromOffset(340, aberto and 390 or 336)
+        ajustarPainel()
     end
+    local function abrirDetalhes(abrir)
+        expandido = abrir
+        detalhes.Visible = abrir
+        expandirBtn.Text = abrir and "▾" or "▴"
+        if not abrir then
+            abrirMenu(false)
+            testeAberto = false
+            for _, obj in ipairs(detalhes:GetChildren()) do
+                if obj:IsA("GuiObject") and obj:GetAttribute("AbaInterna") then obj.Visible = false end
+            end
+        end
+        ajustarPainel()
+    end
+    local function selecionarAba(nome)
+        abrirDetalhes(true)
+        abrirMenu(false)
+        for _, obj in ipairs(detalhes:GetChildren()) do
+            local aba = obj:GetAttribute("AbaInterna")
+            if aba and obj:IsA("GuiObject") then obj.Visible = aba == nome end
+        end
+        testeAberto = nome == "Teste"
+    end
+    expandirBtn.Activated:Connect(function() abrirDetalhes(not expandido) end)
+    fecharDetalhes.Activated:Connect(function() abrirDetalhes(false) end)
     for i, codigo in ipairs(CODIGOS) do
-        local b = botao(menu, codigo, UDim2.new(1, -5, 0, 26),
+        local b = botaoPreto(menu, codigo, UDim2.new(1, -5, 0, 26),
             UDim2.fromOffset(0, (i - 1) * 26))
         b.ZIndex = 6
         b.Activated:Connect(function()
@@ -181,7 +297,6 @@ local function iniciar()
     end
     escolher.Activated:Connect(function() abrirMenu(not menu.Visible) end)
 
-    local testeAberto = false
     local ligado = true
     local pendente = nil
     local codigoAtual = ""
@@ -195,11 +310,14 @@ local function iniciar()
     local SEPARADOR_CODIGO = "" -- MEOWL + FREE = MEOWLFREE
 
     local function atualizarSwitch(ativo)
-        Tween:Create(knob, TweenInfo.new(0.15), {
-            Position = UDim2.fromOffset(ativo and 24 or 2, 2),
-        }):Play()
-        switch.BackgroundColor3 = ativo and Color3.fromRGB(180, 30, 30)
-            or Color3.fromRGB(70, 70, 75)
+        switch.Text = ativo and "ON" or "OFF"
+        mainToggle.Text = ativo and "ON" or "OFF"
+        switch.BackgroundColor3 = ativo and C.texto or C.superficie
+        switch.TextColor3 = ativo and C.fundo or C.suave
+        mainToggle.BackgroundColor3 = ativo and C.texto or C.superficie
+        mainToggle.TextColor3 = ativo and C.fundo or C.suave
+        ponto.BackgroundColor3 = ativo and C.texto or C.borda
+        badge.Text = ativo and "LIVE" or "OFF"
     end
     local nomes = {
         code = true, codes = true, codeinput = true, codebox = true,
@@ -242,24 +360,16 @@ local function iniciar()
         return ok
     end
     local function animar(codigo, modoTeste)
+        if not modoTeste and not ligado then return false end
         local caixa = acharCaixa()
         if not caixa or not gui.Parent then return false end
         digitacao = digitacao + 1
-        local minhaDigitacao = digitacao
-        local existente = caixa.Text
-        local inicio = 0
-        if codigo:sub(1, #existente) == existente then inicio = #existente end
-        task.spawn(function()
-            for i = inicio + 1, #codigo do
-                if (not ligado and not modoTeste) or digitacao ~= minhaDigitacao or not caixa.Parent
-                    or not gui.Parent then return end
-                local ok = pcall(function() caixa.Text = codigo:sub(1, i) end)
-                if not ok then return end
-                task.wait(0.04)
-            end
-            if digitacao == minhaDigitacao and not modoTeste then pendente = nil end
+        local ok, preenchido = pcall(function()
+            caixa.Text = codigo
+            return caixa.Text == codigo
         end)
-        return true
+        if ok and preenchido and not modoTeste then pendente = nil end
+        return ok and preenchido
     end
     local function limparMensagem(textoMsg)
         local limpo = textoMsg:gsub("<[^>]+>", "")
@@ -295,7 +405,7 @@ local function iniciar()
         return false, textoMsg
     end
     local reiniciarAutoCode = function() end
-    switch.Activated:Connect(function()
+    local function alternarAuto()
         ligado = not ligado
         if not ligado then
             sessoes = {}
@@ -305,8 +415,10 @@ local function iniciar()
             badge.Text = "LIVE"
         end
         atualizarSwitch(ligado)
-        informar(ligado and "Em alerta para anúncios." or "Detecção desligada.")
-    end)
+        informar(ligado and "AUTO CODE ligado." or "AUTO CODE desligado.")
+    end
+    switch.Activated:Connect(alternarAuto)
+    mainToggle.Activated:Connect(alternarAuto)
     enviar.Text = "Preencher código no jogo"
     enviar.Activated:Connect(function()
         abrirMenu(false)
@@ -434,6 +546,7 @@ return Assembler
     local ultimoDiagnostico = 0
     local function reiniciarFila()
         assembler = Assembler.new()
+        contadorPartes.Text = "0/0"
         table.clear(fila)
         table.clear(naFila)
     end
@@ -473,10 +586,21 @@ return Assembler
         informar("AUTO CODE preenchido. Confirme o resgate no jogo.")
         return true
     end
+    local function marcarConcluido(codigo)
+        concluidos[codigo] = true
+        table.insert(ordemConcluidos, codigo)
+        if #ordemConcluidos > 128 then
+            concluidos[table.remove(ordemConcluidos, 1)] = nil
+        end
+    end
     local function receber(packet)
         if not autoAtivo or not ligado or testeAberto then return end
         local anterior = assembler.active
         local codigo = assembler:Push(packet, os.clock())
+        local progresso = assembler.active or anterior
+        if progresso then
+            contadorPartes.Text = tostring(progresso.received) .. "/" .. tostring(progresso.count)
+        end
         if assembler.active and assembler.active ~= anterior then
             badge.Text = "ALERTA"
             informar("AUTO CODE: anúncio iniciado; aguardando partes.")
@@ -486,6 +610,12 @@ return Assembler
         end
         if not codigo then return end
         if concluidos[codigo] or naFila[codigo] then return end
+        local ok, preenchido = pcall(abrirEPreencher, codigo)
+        if ok and preenchido then
+            marcarConcluido(codigo)
+            badge.Text = "LIVE"
+            return
+        end
         if #fila >= 8 then informar("AUTO CODE: fila cheia."); return end
         naFila[codigo] = true
         table.insert(fila, {codigo = codigo, prazo = os.clock() + 30})
@@ -532,11 +662,7 @@ return Assembler
                     local ok, preenchido = pcall(abrirEPreencher, item.codigo)
                     if ok and preenchido then
                         naFila[item.codigo] = nil
-                        concluidos[item.codigo] = true
-                        table.insert(ordemConcluidos, item.codigo)
-                        if #ordemConcluidos > 128 then
-                            concluidos[table.remove(ordemConcluidos, 1)] = nil
-                        end
+                        marcarConcluido(item.codigo)
                         table.remove(fila, 1)
                         badge.Text = "LIVE"
                     end
@@ -611,8 +737,9 @@ return Assembler
 
     do
     -- Simulador local. Não envia mensagens nem altera a caixa do jogo.
-    local teste = quadro(painel, UDim2.new(1, 0, 0, 294),
+    local teste = quadro(detalhes, UDim2.new(1, 0, 0, 294),
         UDim2.fromOffset(0, 42), Color3.fromRGB(24, 24, 29))
+    teste:SetAttribute("AbaInterna", "Teste")
     teste.ZIndex = 8
     teste.Visible = false
     arredondar(teste, 10)
@@ -723,7 +850,7 @@ return Assembler
         banner.Size = UDim2.fromOffset(82 + largura, 44)
         bannerTexto.Text = msg
         banner.Visible = true
-        task.delay(5, function()
+        task.delay(tempoAviso, function()
             if versaoBanner == versao and banner.Parent then banner.Visible = false end
         end)
     end
@@ -809,16 +936,16 @@ return Assembler
         testeAberto = false
     end)
     testeBtn.Activated:Connect(function()
-        abrirMenu(false)
-        teste.Visible = not teste.Visible
-        testeAberto = teste.Visible
-        if testeAberto then
-            sessoes = {}
-            reiniciarAutoCode()
-            pendente = nil
-            digitacao = digitacao + 1
-            badge.Text = "LIVE"
+        if teste.Visible then
+            teste.Visible = false
+            testeAberto = false
+            return
         end
+        selecionarAba("Teste")
+        reiniciarAutoCode()
+        pendente = nil
+        digitacao = digitacao + 1
+        badge.Text = "LIVE"
     end)
 
 
@@ -879,10 +1006,11 @@ return Assembler
         dados.parte = obj:FindFirstChildWhichIsA("BasePart", true)
         return dados.parte
     end
-    eventoBtn = botao(painel, "Evento", UDim2.fromOffset(150, 28),
+    eventoBtn = botaoPreto(detalhes, "Evento", UDim2.fromOffset(150, 28),
         UDim2.fromOffset(178, 262))
-    local abaEvento = quadro(painel, UDim2.new(1, 0, 0, 294),
+    local abaEvento = quadro(detalhes, UDim2.new(1, 0, 0, 294),
         UDim2.fromOffset(0, 42), Color3.fromRGB(24, 24, 29))
+    abaEvento:SetAttribute("AbaInterna", "Evento")
     abaEvento.ZIndex = 9
     abaEvento.Visible = false
     arredondar(abaEvento, 10)
@@ -899,8 +1027,7 @@ return Assembler
     local voltarEvento = botao(abaEvento, "Voltar", UDim2.new(1, -24, 0, 30),
         UDim2.fromOffset(12, 218))
     eventoBtn.Activated:Connect(function()
-        abrirMenu(false)
-        abaEvento.Visible = true
+        selecionarAba("Evento")
     end)
     voltarEvento.Activated:Connect(function() abaEvento.Visible = false end)
     alternarEvento.Activated:Connect(function()
@@ -990,16 +1117,16 @@ return Assembler
     local anexo, impulso, plataformaAnterior, rotacaoAnterior
     local restaurarAnti, versaoAnti = nil, 0
     local saltoPressionado, proximoSalto = false, 0
-    local movimentos = quadro(painel, UDim2.new(1, 0, 0, 294),
+    local movimentos = quadro(detalhes, UDim2.new(1, 0, 0, 294),
         UDim2.fromOffset(0, 42), Color3.fromRGB(24, 24, 29))
+    movimentos:SetAttribute("AbaInterna", "Movimento")
     movimentos.ZIndex = 10
     movimentos.Visible = false
     arredondar(movimentos, 10)
-    movimentoBtn = botao(painel, "Movimento", UDim2.new(1, -24, 0, 28),
+    movimentoBtn = botaoPreto(detalhes, "Movimento", UDim2.new(1, -24, 0, 28),
         UDim2.fromOffset(12, 298))
     movimentoBtn.Activated:Connect(function()
-        abrirMenu(false)
-        movimentos.Visible = true
+        selecionarAba("Movimento")
     end)
     local tituloMov = texto("TextLabel", movimentos, "Movimento",
         UDim2.new(1, -24, 0, 24), UDim2.fromOffset(12, 6))
@@ -1044,7 +1171,7 @@ return Assembler
     local function atualizarMov()
         local function estado(b, nome, ligadoAgora)
             b.Text = nome .. (ligadoAgora and " — ON" or " — OFF")
-            b.BackgroundColor3 = ligadoAgora and Color3.fromRGB(145, 28, 28)
+            b.BackgroundColor3 = ligadoAgora and Color3.fromRGB(65, 65, 68)
                 or Color3.fromRGB(45, 45, 52)
         end
         estado(botAnti, "Anti-ragdoll local", anti)
