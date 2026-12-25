@@ -1280,6 +1280,13 @@ return Assembler
         end)
     end
     local nomesTaco = { taco = true, bat = true, baseballbat = true, slapbat = true }
+    -- HealthChanged não informa a origem do dano. A correlação é local e aproximada.
+    local janelaContato, janelaOrdemInversa = 0.6, 0.2
+    local ultimoContato, ultimoDano = -math.huge, -math.huge
+    local function ativarPorDano()
+        ultimoContato, ultimoDano = -math.huge, -math.huge
+        proteger()
+    end
     local function toquePersonagem(hit)
         if not anti or not hit then return end
         local ferramenta = hit:FindFirstAncestorOfClass("Tool")
@@ -1287,7 +1294,21 @@ return Assembler
         local nome = ferramenta.Name:lower():gsub("[^%w]", "")
         local dono = ferramenta.Parent and ferramenta.Parent:IsA("Model")
             and Players:GetPlayerFromCharacter(ferramenta.Parent)
-        if nomesTaco[nome] and dono and dono ~= jogador then proteger() end
+        if not nomesTaco[nome] or not dono or dono == jogador then return end
+        local agora = os.clock()
+        ultimoContato = agora
+        if agora - ultimoDano <= janelaOrdemInversa then ativarPorDano() end
+    end
+    local function conectarDano(hum)
+        local vidaAnterior = hum.Health
+        table.insert(contatos, hum.HealthChanged:Connect(function(vida)
+            local perdeuVida = vida < vidaAnterior
+            vidaAnterior = vida
+            if not anti or not perdeuVida or vida <= 0 then return end
+            local agora = os.clock()
+            ultimoDano = agora
+            if agora - ultimoContato <= janelaContato then ativarPorDano() end
+        end))
     end
     local function limparContatos()
         for _, c in ipairs(contatos) do c:Disconnect() end
@@ -1304,6 +1325,8 @@ return Assembler
         local raiz = char:WaitForChild("HumanoidRootPart", 10)
         if jogador.Character ~= char or not hum or not raiz then return end
         humanoideAtual, raizAtual = hum, raiz
+        ultimoContato, ultimoDano = -math.huge, -math.huge
+        conectarDano(hum)
         aplicarTronco()
         local function conectar(p)
             aplicarItemTronco(p)
@@ -1314,6 +1337,7 @@ return Assembler
     end
     botAnti.Activated:Connect(function()
         anti = not anti
+        ultimoContato, ultimoDano = -math.huge, -math.huge
         if not anti then restaurarProtecao() end
         atualizarMov()
     end)
@@ -1794,3 +1818,4 @@ end
 
 local ok, erro = pcall(iniciar)
 if not ok then warn("[Auto-Coder] Falha ao iniciar: " .. tostring(erro)) end
+
