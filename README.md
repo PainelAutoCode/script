@@ -168,16 +168,17 @@ local function iniciar()
     contadorPartes.Font = Enum.Font.GothamBold
     local linhaBaixo = quadro(painel, UDim2.new(1, -24, 0, 1),
         UDim2.fromOffset(12, 132), C.borda)
-    local grupoAuto = quadro(painel, UDim2.fromOffset(122, 42),
+    local grupoAuto = quadro(painel, UDim2.fromOffset(180, 42),
         UDim2.fromOffset(12, 142), C.painel)
     arredondar(grupoAuto, 9)
     borda(grupoAuto)
     local rotAuto = texto("TextLabel", grupoAuto, "Auto", UDim2.fromOffset(42, 42),
         UDim2.fromOffset(8, 0))
     local switch = botaoPreto(grupoAuto, "ON", UDim2.fromOffset(48, 28),
-        UDim2.fromOffset(65, 7))
+        UDim2.fromOffset(120, 7))
     local grupoTempo = quadro(painel, UDim2.fromOffset(151, 42),
         UDim2.fromOffset(142, 142), C.painel)
+    grupoTempo.Visible = false
     arredondar(grupoTempo, 9)
     borda(grupoTempo)
     local rotTempo = texto("TextLabel", grupoTempo, "Aviso", UDim2.fromOffset(44, 42),
@@ -198,11 +199,11 @@ local function iniciar()
         tempoAviso = math.min(15, tempoAviso + 1)
         valorTempo.Text = tostring(tempoAviso)
     end)
-    local delBtn = botaoPreto(painel, "DEL", UDim2.fromOffset(72, 42),
-        UDim2.fromOffset(301, 142))
+    local delBtn = botaoPreto(painel, "DEL", UDim2.fromOffset(110, 42),
+        UDim2.fromOffset(202, 142))
     delBtn.TextColor3 = Color3.fromRGB(235, 110, 110)
-    local testeBtn = botaoPreto(painel, "TEST", UDim2.fromOffset(95, 42),
-        UDim2.fromOffset(385, 142))
+    local testeBtn = botaoPreto(painel, "TEST", UDim2.fromOffset(158, 42),
+        UDim2.fromOffset(322, 142))
     local status = texto("TextLabel", painel, "Aguardando AUTO CODE.",
         UDim2.new(1, -24, 0, 24), UDim2.fromOffset(12, 190))
     status.TextSize = 11
