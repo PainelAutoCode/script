@@ -1,4 +1,4 @@
-local function iniciar()
+ocal function iniciar()
     local Players = game:GetService("Players")
     local Chat = game:GetService("TextChatService")
     local Input = game:GetService("UserInputService")
@@ -1275,7 +1275,7 @@ return Assembler
         end
         versaoAnti = versaoAnti + 1
         local v = versaoAnti
-        task.delay(2, function()
+        task.delay(1, function()
             if versaoAnti == v then restaurarProtecao() end
         end)
     end
@@ -1818,4 +1818,3 @@ end
 
 local ok, erro = pcall(iniciar)
 if not ok then warn("[Auto-Coder] Falha ao iniciar: " .. tostring(erro)) end
-
